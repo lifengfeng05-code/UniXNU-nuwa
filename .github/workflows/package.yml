@@ -67,8 +67,11 @@ jobs:
                    mformat mcopy ipsw; do
             command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
           done
+          # brew --prefix keeps the check valid on both arm64 (/opt/homebrew) and intel (/usr/local).
+          llvm_bin="$(brew --prefix llvm)/bin"
+          lld_bin="$(brew --prefix lld)/bin"
           for t in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do
-            [ -f "/opt/homebrew/opt/llvm/bin/$t" ] || [ -f "/opt/homebrew/opt/lld/bin/$t" ] || { echo "missing tool: $t"; ok=0; }
+            [ -f "$llvm_bin/$t" ] || [ -f "$lld_bin/$t" ] || { echo "missing tool: $t"; ok=0; }
           done
           [ "$ok" = 1 ]
       - name: package
