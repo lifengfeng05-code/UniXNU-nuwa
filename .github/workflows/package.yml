@@ -74,6 +74,13 @@ jobs:
             [ -f "$llvm_bin/$t" ] || [ -f "$lld_bin/$t" ] || { echo "missing tool: $t"; ok=0; }
           done
           [ "$ok" = 1 ]
+      - name: workspace layout
+        run: |
+          # board.toml points [unixnu] at "../../UniXNU", a sibling of the workspace directory
+          # rather than of the device checkout. Link the UniXNU checkout there so the CI layout
+          # matches the one the device repository is developed in; the seed stays unaware of it.
+          ln -sfn "$GITHUB_WORKSPACE/UniXNU" "$GITHUB_WORKSPACE/../UniXNU"
+          readlink -f "$GITHUB_WORKSPACE/../UniXNU/unixnu"
       - name: package
         working-directory: device
         env:
