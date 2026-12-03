@@ -79,7 +79,7 @@ jobs:
         env:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: scripts/package.sh --os "${{ inputs.os }}" --uefi ../uefi-nuwa
+        run: bash scripts/package.sh --os "${{ inputs.os }}" --uefi ../uefi-nuwa
       - name: redact logs
         env:
           seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
