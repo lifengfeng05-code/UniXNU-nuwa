@@ -92,16 +92,24 @@ jobs:
         run: |
           # The display archive is qualified against a fixed GopFramebuffer, not against the
           # submodule pointer the UniXNU main checkout carries: that pointer tracks a newer driver
-          # whose first NativeLegacyDisplay anchor no longer matches. The UniXNU checkout leaves the
-          # submodule directory absent, so stage a real clone and export what this job staged, which
-          # lets scripts/verify-nuwa-display-host-abi.py compare revisions instead of being skipped
-          # or reading an empty tree.
-          rm -rf UniXNU/drivers/GopFramebuffer
-          git clone -q --no-checkout https://github.com/UniXNU/GopFramebuffer.git UniXNU/drivers/GopFramebuffer
-          git -C UniXNU/drivers/GopFramebuffer checkout -q e47c1b8de169cd2bd0b885c7d85e433010e3cdf2
-          test -f UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp
+          # whose first NativeLegacyDisplay anchor no longer matches. Stage that revision and export
+          # what this job staged, so scripts/verify-nuwa-display-host-abi.py compares revisions
+          # instead of being skipped or reading an empty tree.
+          rev=e47c1b8de169cd2bd0b885c7d85e433010e3cdf2
+          driver=UniXNU/drivers/GopFramebuffer
+          # The submodule is initialised by the checkout step; fall back to it in case a shallow
+          # checkout skipped it. The driver is moved with the index entry as well, because the
+          # packaging step runs `git submodule update --init --recursive` over this repository and
+          # would otherwise restore the recorded pointer before the archive gate compares revisions.
+          [ -e "$driver/.git" ] || git -C UniXNU submodule update --init --recursive -- drivers/GopFramebuffer
+          git -C "$driver" fetch -q origin "$rev" || \
+            git -C "$driver" fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          git -C "$driver" checkout -q "$rev"
+          git -C UniXNU update-index --cacheinfo 160000,"$rev",drivers/GopFramebuffer
+          test -f "$driver/NativeLegacyDisplay.cpp"
           echo "UNIXNU_BASE_REV=$(git -C UniXNU rev-parse HEAD)" >> "$GITHUB_ENV"
-          echo "UNIXNU_GOP_REV=$(git -C UniXNU/drivers/GopFramebuffer rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "UNIXNU_GOP_REV=$(git -C "$driver" rev-parse HEAD)" >> "$GITHUB_ENV"
+          git -C "$driver" rev-parse HEAD
       - name: package
         working-directory: device
         env:
@@ -138,3 +146,4 @@ jobs:
           if-no-files-found: error
           path: |
             UniXNU/out/nuwa/*/*/logs/*.log
+
