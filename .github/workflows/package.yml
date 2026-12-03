@@ -81,6 +81,13 @@ jobs:
           # matches the one the device repository is developed in; the seed stays unaware of it.
           ln -sfn "$GITHUB_WORKSPACE/UniXNU" "$GITHUB_WORKSPACE/../UniXNU"
           readlink -f "$GITHUB_WORKSPACE/../UniXNU/unixnu"
+      - name: OS profile
+        run: |
+          # UniXNU ships only its own profiles, so the packaging step cannot resolve the
+          # device OS profile until it is installed in the UniXNU checkout. The device
+          # repository stays the source of truth; this copy is a build-time install.
+          cp -R device/profiles/os/ios-16.7.16-20H392 UniXNU/profiles/os/
+          ls UniXNU/profiles/os/
       - name: package
         working-directory: device
         env:

@@ -1,0 +1,6 @@
+# OS patch series for iOS 16.7.16 (Darwin 22.6.0, XNU 8796.141.3).
+#
+# Intentionally empty: the full resolved order is carried by the device
+# repository in patches/xnu/series (rebased onto xnu-8796.141.3), exactly as
+# the fuxi iOS 16 port and the NX769J port do. Keep this file empty so
+# `unixnu status` never resolves a version-10063 path.
