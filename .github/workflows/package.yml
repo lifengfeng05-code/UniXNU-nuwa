@@ -88,6 +88,16 @@ jobs:
           # repository stays the source of truth; this copy is a build-time install.
           cp -R device/profiles/os/ios-16.7.16-20H392 UniXNU/profiles/os/
           ls UniXNU/profiles/os/
+      - name: display driver revision
+        run: |
+          # The display archive is qualified against a fixed GopFramebuffer, not against the
+          # submodule pointer the UniXNU main checkout carries. Stage the qualified driver and
+          # export what this job actually staged: scripts/verify-nuwa-display-host-abi.py compares
+          # revisions, so the gate still fails on an unexpected checkout rather than being skipped.
+          git -C UniXNU/drivers/GopFramebuffer fetch -q --depth 1 origin e47c1b8de169cd2bd0b885c7d85e433010e3cdf2
+          git -C UniXNU/drivers/GopFramebuffer checkout -q e47c1b8de169cd2bd0b885c7d85e433010e3cdf2
+          echo "UNIXNU_BASE_REV=$(git -C UniXNU rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "UNIXNU_GOP_REV=$(git -C UniXNU/drivers/GopFramebuffer rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: package
         working-directory: device
         env:

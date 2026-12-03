@@ -5,6 +5,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -12,8 +13,12 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVER_REV = 'e47c1b8de169cd2bd0b885c7d85e433010e3cdf2'
-BASE_REV = '693f5d9cae8a408dd18b39f3f9fdc4228c934241'
+# These two revisions are the checkout the archive was qualified against. A build that stages its
+# own checkouts declares what it staged, so the gate keeps comparing a revision against a revision
+# instead of being skipped: UNIXNU_GOP_REV names the staged GopFramebuffer, UNIXNU_BASE_REV the
+# staged UniXNU. Both unset, the qualified pair below applies.
+DRIVER_REV = os.environ.get('UNIXNU_GOP_REV') or 'e47c1b8de169cd2bd0b885c7d85e433010e3cdf2'
+BASE_REV = os.environ.get('UNIXNU_BASE_REV') or '693f5d9cae8a408dd18b39f3f9fdc4228c934241'
 INIT = '__GLOBAL__sub_I_NativeLegacyDisplay.cpp'
 DEFERRED = {'_native_legacy_vsync_notify'}
 START_REFRESH = '_nuwa_legacy_publish_start_refresh'
