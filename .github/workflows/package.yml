@@ -104,6 +104,12 @@ jobs:
           # repository stays the source of truth; this copy is a build-time install.
           cp -R device/profiles/os/ios-16.7.16-20H392 UniXNU/profiles/os/
           ls UniXNU/profiles/os/
+      - name: prelink tool
+        run: |
+          # ["kernel"]["prelink"].tool in the OS profile resolves inside the build tree, so the
+          # device wrapper has to sit in the UniXNU checkout the tree is copied from.
+          cp device/scripts/emit-prelink-nx769j.py UniXNU/scripts/emit-prelink-nx769j.py
+          ls -l UniXNU/scripts/emit-prelink-nx769j.py
       - name: display driver revision
         run: |
           # The display archive is qualified against a fixed GopFramebuffer, not against the
