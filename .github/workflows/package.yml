@@ -126,6 +126,12 @@ jobs:
           echo "UNIXNU_BASE_REV=$(git -C UniXNU rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "UNIXNU_GOP_REV=$(git -C "$driver" rev-parse HEAD)" >> "$GITHUB_ENV"
           git -C "$driver" rev-parse HEAD
+      # Apple clang 17 (macos-15-intel) rejects -Wunnecessary-virtual-specifier, which build-arm-driver.py
+      # pins next to -Werror, so component-ArmDTPlatform fails on "unknown warning option". macos-26 has no
+      # capacity in this repository, so keep the runner label and take only the warning groups the record
+      # compiler itself accepts.
+      - name: host compiler warnings
+        run: python3 device/scripts/patch-unixnu-host-cc-warnings.py UniXNU
       - name: package
         working-directory: device
         env:
