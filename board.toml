@@ -141,7 +141,10 @@ tools = true
 # earlier failure. No reset/text is inconclusive (including renderer/mapping failure).
 # Tested stage5 vendor_boot 998d284a... parked on AppleImage4 missing-policy panic;
 # stage5 return is unproven. The chosen-policy-only successor is not device-tested.
-panic_screen = true
+# The 20H392 kernel with the nuwa components already covers the padding after the probe
+# caves, so scripts/xnu-panic-screen.c cannot be linked there (run 47279962816:
+# Padding at 0xfffffff0073c9500 is not empty). Keep the screen off until that budget returns.
+panic_screen = false
 entry_probe_reset_delay = 0
 # DarwinBoot's ValidTrustCaches (DarwinBoot.c:371-397) only accepts the trust cache bundle format (u32 Count 1-128
 # + offset table + exact version-2 modules), not the raw StaticTrustCache IM4P. The 20H392 profile pins the raw
