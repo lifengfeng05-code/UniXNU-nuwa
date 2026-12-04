@@ -11,7 +11,7 @@ and its strong definitions take precedence over these.
 
 --- a/bsd/kern/bsd_init.c
 +++ b/bsd/kern/bsd_init.c
-@@ -330,6 +330,25 @@
+@@ -330,6 +330,39 @@
  	       PE_parse_boot_argn("offline-legacy-gop", &gop, sizeof(gop)) &&
  	       gop == 1;
  }
@@ -34,6 +34,20 @@ and its strong definitions take precedence over these.
 +native_legacy_display_late_probe(void)
 +{
 +}
++
++/*
++ * The bootstrap link also carries these two symbols from archives it does not yet hold:
++ * ArmCpu for the platform sleep hook, and the legacy display archive for the boot
++ * progress scanout. Weak definitions keep the bootstrap link usable.
++ */
++extern void boot_progress_prepare_scanout(void);
++
++__attribute__((weak)) void
++boot_progress_prepare_scanout(void)
++{
++}
++
++__attribute__((weak)) void (*arm64_platform_sleep_hook)(unsigned int boot_cpu);
  #endif
  
  void bsd_utaskbootstrap(void);
