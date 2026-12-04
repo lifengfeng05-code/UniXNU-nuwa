@@ -1,0 +1,39 @@
+Port of the bootstrap-pass link fix for UniXNU@693f5d9cae8a408dd18b39f3f9fdc4228c934241
+patches/xnu/offline-component-load-probes.patch; after the early and late device patches.
+
+The bootstrap pass links the kernel before the device archive
+build/native-legacy-display/libNativeLegacyDisplay.late.a is produced, and
+build-xnu-4k-baseline.sh force-loads that archive only when BOOTSTRAP=0, so the two probe
+references emitted from bsd_init.o stay undefined and the arm64 link fails with
+"Undefined symbols: _native_legacy_display_probe". Publish empty weak definitions next to
+the probe call sites so the bootstrap link resolves; the full pass force-loads the archive
+and its strong definitions take precedence over these.
+
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
+@@ -330,6 +330,25 @@
+ 	       PE_parse_boot_argn("offline-legacy-gop", &gop, sizeof(gop)) &&
+ 	       gop == 1;
+ }
++
++/*
++ * The bootstrap pass runs before build/native-legacy-display/libNativeLegacyDisplay.late.a
++ * exists, and build-xnu-4k-baseline.sh force-loads that archive only when BOOTSTRAP=0.
++ * These weak stubs keep the bootstrap link resolvable; the full pass force-loads the
++ * archive, whose strong definitions take precedence over the stubs below.
++ */
++extern void native_legacy_display_probe(void);
++extern void native_legacy_display_late_probe(void);
++
++__attribute__((weak)) void
++native_legacy_display_probe(void)
++{
++}
++
++__attribute__((weak)) void
++native_legacy_display_late_probe(void)
++{
++}
+ #endif
+ 
+ void bsd_utaskbootstrap(void);
