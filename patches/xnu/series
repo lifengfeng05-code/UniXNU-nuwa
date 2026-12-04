@@ -77,3 +77,9 @@ arch:../../../patches/xnu/source-pthread-bootstrap.patch
 8796-vfs-getvfs-with-vfsops.patch
 8796-offline-legacy-display-early.patch
 8796-offline-legacy-display-late.patch
+# 8796-legacy-display-bootstrap-stubs.patch: the bootstrap pass links bsd_init.o before the device archive
+#   build/native-legacy-display/libNativeLegacyDisplay.late.a exists (build-xnu-4k-baseline.sh force-loads it
+#   only when BOOTSTRAP=0), so the two probe references stayed undefined and the arm64 link failed. Publish
+#   empty weak definitions of native_legacy_display_probe / native_legacy_display_late_probe next to the probe
+#   call sites; the full pass force-loads the archive and its strong definitions win.
+8796-legacy-display-bootstrap-stubs.patch
