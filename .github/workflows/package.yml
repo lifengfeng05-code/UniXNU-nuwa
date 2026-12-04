@@ -144,6 +144,13 @@ jobs:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/package.sh --os "${{ inputs.os }}" --uefi ../uefi-nuwa
+      # docs/step5-firmware.md states the step 5 result as a volume that carries UniXNU,
+      # UniXNUDxe, UniXNURamDiskDxe, DarwinBoot and AdvancedLogDxe, at the declared
+      # uefi_fd.size and with the Advanced Logger protocol wired. Those were review
+      # assertions only, so a firmware regression still produced a green package run.
+      - name: firmware checks
+        working-directory: device
+        run: python3 scripts/verify-nuwa-firmware.py --uefi ../uefi-nuwa
       - name: redact logs
         env:
           seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
