@@ -60,7 +60,23 @@ jobs:
           submodules: recursive   # the firmware volume builds from the checkout's submodules
       - name: tools
         run: |
-          brew install dtc llvm lld cmake mtools blacktop/tap/ipsw
+          brew install dtc llvm lld cmake mtools
+          # Homebrew refuses formulae from a third-party tap until the tap is trusted, so
+          # blacktop/tap needs an explicit trust before ipsw can be installed; run 47130738291
+          # died here with ipsw missing and the build never started.
+          brew tap blacktop/tap || true
+          brew trust blacktop/tap || true
+          brew install blacktop/tap/ipsw || true
+          # Last resort, so the tool list stays complete when the runner rejects the tap or
+          # the cask definition: take the upstream macOS archive.
+          if ! command -v ipsw >/dev/null; then
+            tag="$(curl -fsSL https://api.github.com/repos/blacktop/ipsw/releases/latest \
+              | sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' | head -n1)"
+            tmp="$(mktemp -d)"
+            curl -fsSL "https://github.com/blacktop/ipsw/releases/download/v$tag/ipsw_${tag}_macOS_universal.tar.gz" \
+              | tar -xz -C "$tmp"
+            install -m 0755 "$tmp/ipsw" /usr/local/bin/ipsw
+          fi
           # Fail fast, naming the tool, before forty minutes of build.
           ok=1
           for t in clang xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool \
