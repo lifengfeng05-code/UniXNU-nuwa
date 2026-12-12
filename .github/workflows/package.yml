@@ -416,6 +416,14 @@ jobs:
             UniXNU/out/nuwa/${{ steps.vars.outputs.os_profile }}/${{ steps.vars.outputs.defconfig }}/tree/build/xnu/fileset-reference/source-sha256.json
             UniXNU/out/nuwa/${{ steps.vars.outputs.os_profile }}/${{ steps.vars.outputs.defconfig }}/tree/build/xnu/fileset-reference/*/source-sha256.json
           key: ${{ steps.fileset-ref-cache.outputs.cache-primary-key }}
+      - name: firmware image
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ inputs.os }}
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            uefi-nuwa/Build/nuwaPkg/*/FV/SILICIUM_UEFI.fd
       - name: installation seed backup
         if: always() && hashFiles(format('UniXNU/out/nuwa/{0}/{1}/runtime/data.dbr', steps.vars.outputs.os_profile, steps.vars.outputs.defconfig)) != ''
         uses: actions/upload-artifact@v4
