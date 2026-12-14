@@ -463,6 +463,9 @@ jobs:
           if-no-files-found: warn
           path: |
             uefi-nuwa/Build/nuwaPkg/*/FV/SILICIUM_UEFI.fd
+            uefi-nuwa/Build/nuwaPkg/*/FV/SILICIUM_UEFI.fd-bootshim
+            uefi-nuwa/Build/nuwaPkg/*/FV/SILICIUM_UEFI.fd.gz
+            uefi-nuwa/BootShim/BootShim.elf
       - name: installation seed backup
         if: always() && hashFiles(format('UniXNU/out/nuwa/{0}/{1}/runtime/data.dbr', steps.vars.outputs.os_profile, steps.vars.outputs.defconfig)) != ''
         uses: actions/upload-artifact@v4
