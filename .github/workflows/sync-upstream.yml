@@ -1,0 +1,45 @@
+name: sync upstream
+
+# Our mirror is not a GitHub fork (the account already holds a fork of the parent repository, so
+# `gh repo fork` refuses to create a second one), which means upstream commits do not arrive by
+# themselves. This keeps the branch current: it rebases our own commits (the CI firmware-upload
+# step) onto pubglite55/UniXNU-nuwa's a-track-ios18 and pushes, which also starts the packaging run.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # daily 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a-track-ios18
+          fetch-depth: 0
+
+      - name: Rebase onto upstream
+        run: |
+          git config user.name "nuwa-mirror"
+          git config user.email "nuwa-mirror@users.noreply.github.com"
+          git remote add upstream https://github.com/pubglite55/UniXNU-nuwa.git
+          git fetch --quiet upstream a-track-ios18
+          behind=$(git rev-list --count HEAD..upstream/a-track-ios18)
+          ahead=$(git rev-list --count upstream/a-track-ios18..HEAD)
+          echo "upstream ahead by $behind, our own commits on top: $ahead"
+          if [ "$behind" = "0" ]; then
+            echo "already current"
+            exit 0
+          fi
+          git rebase upstream/a-track-ios18
+          git log --oneline -3
+          git push origin HEAD:a-track-ios18
